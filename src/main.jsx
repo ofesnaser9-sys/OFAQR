@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route, NavLink, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
 import { makeSVG, TYPES, SOCIAL, RADII, COLORS } from './qr'
 import './index.css'
 import { db } from './db'
 import { Account, Go } from './account'
+import { Auth } from './auth'
 
 const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }
 const toCanvas = svg => new Promise((ok, no) => {
@@ -16,7 +17,7 @@ const toCanvas = svg => new Promise((ok, no) => {
 const Box = ({ title, children }) => <section className="mb-7"><h2 className="text-2xl font-extrabold mb-3">{title}</h2>{children}</section>
 const Chips = ({ list, value, set }) => <div className="flex flex-wrap gap-2 mb-3">{list.map(([k, n]) => <button key={k} aria-pressed={value === k} className={`chip ${value === k ? 'on' : ''}`} onClick={() => set(k)}>{n}</button>)}</div>
 
-function Create({ ar, user }) {
+function Create({ ar }) {
   const L = (en, a) => ar ? a : en
   const [type, setType] = useState('link'), [v, setV] = useState({}), [o, setO] = useState({ dot: 'square', corner: 'square', color: COLORS[1], logo: '', caption: '' }), [err, setErr] = useState('')
   const set = (k, x) => setO(p => ({ ...p, [k]: x }))
@@ -64,30 +65,42 @@ function Create({ ar, user }) {
       {svg ? <div key={type} className="relative overflow-hidden rounded-xl [&_svg]:w-full [&_svg]:h-auto" dir="ltr"><div dangerouslySetInnerHTML={{ __html: live }} /><div className="scan" /></div>
         : <p role="status" className="aspect-square grid place-items-center text-center">{long ? L('Too long. Shorten the text.', 'الكلام طويل، قصره.') : L('Fill in the fields to see your code.', 'اكتب البيانات عشان الكود يظهر.')}</p>}
       <div className="grid grid-cols-3 gap-2 mt-4">{['png', 'svg', 'pdf'].map(k => <button key={k} disabled={!svg} onClick={() => download(k)} className="chip on disabled:opacity-40">{k.toUpperCase()}</button>)}</div>
-      {user ? <div className="mt-4">
+      <div className="mt-4">
         {can && <label className="block mb-2"><input type="checkbox" checked={dyn} onChange={e => { setDyn(e.target.checked); setShort(null) }} /> {L('Editable after printing (press Save, then download)', 'أقدر أغير اللينك بعد الطباعة (دوس حفظ وبعدين حمل)')}</label>}
         <button className="chip" disabled={!raw || long || (dyn && can && short?.raw === raw)} onClick={keep}>{L('Save', 'حفظ')}</button> <span role="status">{note}</span>
-      </div> : db && <p className="mt-4">{L('Log in to save codes and edit them later.', 'سجل دخول عشان تحفظ الأكواد وتعدلها.')}</p>}
+      </div>
       {type === 'instapay' && <p className="mt-2">{L('Scanning does not move money. The payer confirms in their app.', 'المسح مش بيحول فلوس. الدافع بيأكد من تطبيقه.')}</p>}
       {err && <p role="alert" className="mt-2">{err}</p>}
     </aside>
   </div>
 }
 function App() {
-  const [ar, setAr] = useState(false), [dark, setDark] = useState(false), loc = useLocation(), [user, setUser] = useState(null)
+  const [ar, setAr] = useState(false), [dark, setDark] = useState(false), loc = useLocation(), [user, setUser] = useState(undefined) // undefined = still checking
   useEffect(() => { if (!db) return; const { data } = db.auth.onAuthStateChange((_, x) => setUser(x?.user ?? null)); return () => data.subscription.unsubscribe() }, [])
   const png = async svg => { const c = await toCanvas(svg); c.toBlob(b => save(b, 'ofaqr.png')) }
   useEffect(() => { const d = document.documentElement; d.dir = ar ? 'rtl' : 'ltr'; d.lang = ar ? 'ar' : 'en'; d.classList.toggle('dark', dark) }, [ar, dark])
   const link = ({ isActive }) => `chip ${isActive ? 'on' : ''}`
+  // every page except scanned codes (/r/:id) needs a logged-in user
+  const wait = <p role="status" className="p-10 text-center">{ar ? 'لحظة…' : 'One moment…'}</p>
+  const setup = <p role="alert" className="p-10 text-center">{ar ? 'الموقع مقفول لحد ما تضيف إعدادات Supabase في ملف .env' : 'The site is locked until the Supabase settings are added to .env'}</p>
+  const guard = page => !db ? setup : user === undefined ? wait : user ? page : <Navigate to="/login" replace state={{ from: loc.pathname }} />
+  const guest = mode => !db ? setup : user === undefined ? wait : user ? <Navigate to={loc.state?.from || '/'} replace /> : <Auth key={mode} ar={ar} mode={mode} />
   return <MotionConfig reducedMotion="user">
     <header className="mx-auto max-w-5xl px-5 pt-5 flex flex-wrap items-center gap-2">
       <b className="text-3xl font-extrabold me-auto" dir="ltr">OFAQR</b>
-      <NavLink to="/" end className={link}>{ar ? 'إنشاء' : 'Create'}</NavLink><NavLink to="/account" className={link}>{user ? (ar ? 'أكوادي' : 'My codes') : (ar ? 'دخول' : 'Log in')}</NavLink>
+      {user && <><NavLink to="/" end className={link}>{ar ? 'إنشاء' : 'Create'}</NavLink><NavLink to="/account" className={link}>{ar ? 'أكوادي' : 'My codes'}</NavLink></>}
       <button className="chip" onClick={() => setAr(!ar)}>{ar ? 'English' : 'عربي'}</button><button className="chip" aria-label="Dark mode" onClick={() => setDark(!dark)}>◐</button>
     </header>
     <AnimatePresence mode="wait">
       <motion.main key={loc.pathname} className="mx-auto max-w-5xl px-5 py-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-        <Routes location={loc}><Route path="/account" element={<Account ar={ar} user={user} save={png} />} /><Route path="/r/:id" element={<Go />} /><Route path="*" element={<Create ar={ar} user={user} />} /></Routes>
+        <Routes location={loc}>
+          <Route path="/r/:id" element={<Go />} />
+          <Route path="/login" element={guest('login')} />
+          <Route path="/register" element={guest('register')} />
+          <Route path="/account" element={guard(<Account ar={ar} user={user} save={png} />)} />
+          <Route path="/" element={guard(<Create ar={ar} />)} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </motion.main>
     </AnimatePresence>
   </MotionConfig>

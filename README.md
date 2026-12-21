@@ -1,5 +1,5 @@
 # OFAQR
-Local: `npm install` then `npm run dev` (Node 18+). Copy .env.example to .env for accounts.
+Local: `npm install` then `npm run dev` (Node 18+). Copy .env.example to .env (required: the site is locked without it).
 
 Online:
 1. Supabase: new project, SQL Editor, run supabase/schema.sql once.
