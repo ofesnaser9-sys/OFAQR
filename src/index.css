@@ -1,0 +1,10 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+:root{--ink:#3b2f20;--paper:#f3eadb;--card:#fffdf9}.dark{--ink:#f3eadb;--paper:#1f1910;--card:#2c2418}
+body{background:var(--paper);color:var(--ink);font-family:'Playfair Display',Alexandria,serif;font-style:italic}
+input,select,textarea,button{font:inherit}
+.f{width:100%;background:var(--card);border:1px solid var(--ink);border-radius:12px;padding:.7rem}
+.chip{border:1px solid var(--ink);border-radius:999px;padding:.35rem .9rem}.on{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.m{animation:in .3s both}@keyframes in{from{opacity:0}}
+.scan{position:absolute;left:0;right:0;height:2px;background:#3b2f20;animation:scan 1.1s .5s both}@keyframes scan{from{top:0}99%{opacity:1}to{top:100%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.m{animation:none}.scan{display:none}}
