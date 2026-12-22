@@ -22,7 +22,7 @@ const MONEY = ['instapay', 'vodafone', 'etisalat', 'orange', 'bank']
 
 function Create({ ar, user }) {
   const L = (en, a) => ar ? a : en
-  const [type, setType] = useState('link'), [v, setV] = useState({}), [o, setO] = useState({ dot: 'square', corner: 'square', color: COLORS[2], bg: '#ffffff', logo: '', caption: '' })
+  const [type, setType] = useState('link'), [v, setV] = useState({}), [o, setO] = useState({ dot: 'bars', corner: 'rounded', color: COLORS[1], bg: '#ffffff', logo: '', caption: '' })
   const [err, setErr] = useState(''), [dyn, setDyn] = useState(false), [short, setShort] = useState(null), [note, setNote] = useState(''), [copied, setCopied] = useState(false)
   const set = (k, x) => setO(p => ({ ...p, [k]: x }))
   const raw = TYPES[type][3](v), first = (user.user_metadata?.full_name || '').split(' ')[0]
@@ -49,7 +49,7 @@ function Create({ ar, user }) {
       pdf.addImage(c.toDataURL('image/png'), 'PNG', 45, 40, 120, 120 * c.height / c.width); pdf.save('ofaqr.pdf')
     } catch { setErr(L('Download failed. Try SVG.', 'التحميل فشل. جرب SVG.')) }
   }
-  const shapes = { square: L('Square', 'مربع'), rounded: L('Rounded', 'مدور'), soft: L('Soft', 'ناعم'), dots: L('Dots', 'نقط') }
+  const shapes = { bars: L('Bars', 'خطوط'), square: L('Square', 'مربع'), rounded: L('Rounded', 'مدور'), soft: L('Soft', 'ناعم'), dots: L('Dots', 'نقط') }
   const net = v.net || 'Instagram'
   return <div>
     <h1 className="hero mb-6">{first ? L(`Hi ${first}, what are we coding?`, `أهلا يا ${first}، هنعمل كود لإيه؟`) : L('What are we coding?', 'هنعمل كود لإيه؟')}</h1>
@@ -60,7 +60,7 @@ function Create({ ar, user }) {
           ? <div key={type + k} className="mb-4"><p className="lbl">{L(en, a)}</p><div className="flex flex-wrap gap-2">{Object.keys(SOCIAL).map(x => <button key={x} type="button" className="chip" aria-pressed={net === x} onClick={() => setV({ ...v, net: x })}><i className="dot" style={{ background: BRAND[x] }} />{x}</button>)}</div></div>
           : <label key={type + k} className="field block mb-3"><span>{L(en, a)}</span><input className="inp" dir={k === 'phone' ? 'ltr' : 'auto'} type={k === 'start' || k === 'end' ? 'datetime-local' : k === 'phone' ? 'tel' : 'text'} maxLength="400" value={v[k] || ''} onChange={e => setV({ ...v, [k]: e.target.value })} /></label>)}</Sec>
         <Sec title={L('3. Design', '٣. الديزاين')}>
-          <p className="lbl">{L('Dots', 'النقط')}</p><Chips value={o.dot} set={x => set('dot', x)} list={['square', 'rounded', 'dots'].map(k => [k, shapes[k]])} />
+          <p className="lbl">{L('Dots', 'النقط')}</p><Chips value={o.dot} set={x => set('dot', x)} list={['bars', 'square', 'rounded', 'dots'].map(k => [k, shapes[k]])} />
           <p className="lbl">{L('Corners', 'الأركان')}</p><Chips value={o.corner} set={x => set('corner', x)} list={Object.keys(RADII).map(k => [k, shapes[k]])} />
           <p className="lbl">{L('Code color', 'لون الكود')}</p>
           <div className="flex flex-wrap items-center gap-2 mb-4">{COLORS.map(c => <button key={c} type="button" aria-label={c} aria-pressed={o.color === c} onClick={() => set('color', c)} style={{ background: c }} className="swatch" />)}<input type="color" aria-label={L('Custom color', 'لون تاني')} value={o.color} onChange={e => set('color', e.target.value)} /></div>

@@ -1,6 +1,6 @@
 @tailwind base;@tailwind components;@tailwind utilities;
-:root{--ink:#2a2118;--paper:#f2ebdf;--card:#fffdf9;--acc:#1f5c4a;--accfg:#f6fbf8;--line:color-mix(in srgb,var(--ink) 16%,transparent)}
-.dark{--ink:#f2ebdf;--paper:#17130d;--card:#241e15;--acc:#7fd1b0;--accfg:#0f2219}
+:root{--ink:#2a2118;--paper:#f2ebdf;--card:#fffdf9;--acc:#2a2118;--accfg:#f2ebdf;--line:color-mix(in srgb,var(--ink) 16%,transparent)}
+.dark{--ink:#f2ebdf;--paper:#17130d;--card:#241e15;--acc:#f2ebdf;--accfg:#17130d}
 body{background:var(--paper);color:var(--ink);font-family:Alexandria,sans-serif;font-weight:300}
 input,select,textarea,button{font:inherit}
 .f{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.7rem}

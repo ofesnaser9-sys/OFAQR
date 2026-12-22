@@ -1,16 +1,24 @@
 import qrcode from 'qrcode-generator'
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']
 export const RADII = { square: 0, rounded: 2, soft: 2.8 }
-export const COLORS = ['#000000', '#3b2f20', '#1f5c4a', '#1c2b4a', '#4b2e83', '#7a1f2b', '#c2410c']
+export const COLORS = ['#000000', '#3b2f20', '#1c2b4a', '#4b2e83', '#7a1f2b', '#c2410c']
 const xml = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 
 export function makeSVG(text, { dot = 'square', corner = 'square', color = '#000000', bg = '#ffffff', logo = '', caption = '' } = {}, animate = false) {
-  const q = qrcode(0, logo ? 'H' : 'M'); q.addData(text); q.make()
+  const q = qrcode(0, logo ? 'H' : dot === 'bars' ? 'Q' : 'M'); q.addData(text); q.make()
   const n = q.getModuleCount(), size = n + 8, h = size + (caption ? 5 : 0)
   const eye = (x, y) => (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7)
   const L = Math.floor(n * 0.17) | 1, a = (n - L) / 2
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${size} ${h}" width="600" height="${Math.round(600 * h / size)}"><rect x="-4" y="-4" width="${size}" height="${h}" fill="${bg}"/><g fill="${color}">`
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+  if (dot === 'bars') for (let x = 0; x < n; x++) {
+    let y = 0
+    while (y < n) {
+      if (q.isDark(y, x) && !eye(x, y)) {
+        let e = y; while (e < n && q.isDark(e, x) && !eye(x, e)) e++
+        s += `<rect x="${x + .1}" y="${y}" width=".8" height="${e - y}" rx=".4"${animate ? ` class="m" style="animation-delay:${(x * 7 % 23) * 25}ms"` : ''}/>`; y = e
+      } else y++
+    }
+  } else for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     if (!q.isDark(y, x) || eye(x, y)) continue
     const c = animate ? ` class="m" style="animation-delay:${((x * 7 + y * 13) % 23) * 25}ms"` : ''
     s += dot === 'dots' ? `<rect x="${x}" y="${y}" width="1" height="1" rx=".42"${c}/>` : `<rect x="${x}" y="${y}" width="1" height="1" rx="${dot === 'rounded' ? .3 : 0}"${c}/>`
